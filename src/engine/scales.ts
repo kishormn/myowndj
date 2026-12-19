@@ -333,7 +333,9 @@ function romanNumeral(degree: number, lower: boolean): string {
 }
 
 /**
- * Generates a bar-by-bar chord progression for 4, 8, or 16 bars based on genre templates.
+ * Generates an evolving chord progression for 4, 8, or 16 bars.
+ * At higher spice levels, adds B-section harmonic contrast on bars 5-8 / 9-16
+ * and split-bar turnarounds (two chords in the turnaround bar) so loops pull back into Bar 1.
  */
 export function generateChordProgression(
   rootKey: number,
@@ -341,18 +343,81 @@ export function generateChordProgression(
   bars: 4 | 8 | 16,
   progressions: readonly (readonly number[])[],
   extensions: 'triad' | 'seventh' | 'ninth' | 'power' | 'drone',
-  rng: SeededRandom
+  rng: SeededRandom,
+  spice = 65
 ): ChordEvent[] {
   const basePattern = rng.pick(progressions);
+  const altPattern = progressions.length > 1 ? rng.pick(progressions) : basePattern;
+  const spiceRatio = Math.max(0, Math.min(100, spice)) / 100;
+  const scaleLen = SCALES[scaleId].intervals.length;
   const events: ChordEvent[] = [];
 
   for (let bar = 0; bar < bars; bar++) {
-    let degree = basePattern[bar % basePattern.length];
-    // Add subtle harmonic turnaround on the last bar of an 8 or 16 bar loop
-    if (bars >= 8 && bar === bars - 1 && extensions !== 'drone' && rng.chance(0.55)) {
-      degree = SCALES[scaleId].intervals.length >= 7 ? 4 : 3; // Dominant/V or IV turnaround
+    // Use contrasting B-section progression on the second half of 8/16-bar loops when spice > 35
+    const inBSection = bars >= 8 && bar >= bars / 2 && spiceRatio > 0.35;
+    const activePattern = inBSection ? altPattern : basePattern;
+    let degree = activePattern[bar % activePattern.length];
+
+    const isPhraseEnd = (bar + 1) % 4 === 0;
+    const isLoopEnd = bar === bars - 1;
+
+    // Split-bar turnaround (two 8-step chords in the final bar of a phrase) for real forward pull!
+    const doSplitTurnaround =
+      extensions !== 'drone' &&
+      ((isLoopEnd && spiceRatio >= 0.35 && rng.chance(0.45 + spiceRatio * 0.45)) ||
+        (isPhraseEnd && bars >= 8 && spiceRatio >= 0.6 && rng.chance(0.45)));
+
+    if (doSplitTurnaround) {
+      const firstDeg = degree;
+      const turnaroundDeg =
+        scaleLen >= 7
+          ? firstDeg === 4
+            ? 6
+            : 4 // Dominant V or VII pull back to I
+          : (firstDeg + 2) % scaleLen;
+
+      // Enrich turnaround chord extension slightly if spice is high
+      const turnaroundExt =
+        extensions === 'triad' && spiceRatio > 0.65 && scaleLen >= 7 ? 'seventh' : extensions;
+
+      const c1 = buildChordFromDegree(rootKey, scaleId, firstDeg, extensions);
+      const c2 = buildChordFromDegree(rootKey, scaleId, turnaroundDeg, turnaroundExt);
+
+      events.push({
+        bar,
+        startStep: bar * 16,
+        durationSteps: 8,
+        rootPitchClass: c1.rootPitchClass,
+        degree: firstDeg,
+        roman: c1.roman,
+        symbol: c1.symbol,
+        tones: c1.tones,
+      });
+      events.push({
+        bar,
+        startStep: bar * 16 + 8,
+        durationSteps: 8,
+        rootPitchClass: c2.rootPitchClass,
+        degree: turnaroundDeg,
+        roman: c2.roman,
+        symbol: c2.symbol,
+        tones: c2.tones,
+      });
+      continue;
     }
-    const built = buildChordFromDegree(rootKey, scaleId, degree, extensions);
+
+    // Subtle passing substitution on Bar 4/8/16
+    if (isLoopEnd && extensions !== 'drone' && spiceRatio > 0.25 && rng.chance(0.55)) {
+      degree = scaleLen >= 7 ? 4 : Math.min(3, scaleLen - 1);
+    }
+
+    // Add lush 7th/9th color on accented phrase bars at high spice
+    const barExt =
+      extensions === 'triad' && spiceRatio > 0.7 && bar % 2 === 1 && scaleLen >= 7
+        ? 'seventh'
+        : extensions;
+
+    const built = buildChordFromDegree(rootKey, scaleId, degree, barExt);
     events.push({
       bar,
       startStep: bar * 16,

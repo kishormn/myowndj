@@ -11,6 +11,7 @@ interface GenreSidebarProps {
   onChangeBpm: (bpm: number) => void;
   onChangeSwing: (swing: number) => void;
   onChangeHumanize: (humanize: number) => void;
+  onChangeSpice: (spice: number) => void;
   onToggleTrackEnabled: (role: InstrumentRole) => void;
 }
 
@@ -22,6 +23,7 @@ export function GenreSidebar({
   onChangeBpm,
   onChangeSwing,
   onChangeHumanize,
+  onChangeSpice,
   onToggleTrackEnabled,
 }: GenreSidebarProps) {
   const activeGenre = GENRES[config.genre];
@@ -85,6 +87,17 @@ export function GenreSidebar({
           max={180}
           displayValue={`${config.bpm} BPM`}
           onChange={onChangeBpm}
+        />
+
+        <StudioSlider
+          id="slider-spice"
+          label="Spice (Fills & Ear Candy)"
+          value={config.spice}
+          min={0}
+          max={100}
+          displayValue={`${config.spice}%`}
+          accentColor="#f97316"
+          onChange={onChangeSpice}
         />
 
         <StudioSlider

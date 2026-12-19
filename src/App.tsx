@@ -342,12 +342,14 @@ export function App() {
           onChangeBpm={handleChangeBpm}
           onChangeSwing={(swing) => applyConfigChange({ swing }, false)}
           onChangeHumanize={(humanize) => applyConfigChange({ humanize }, false)}
+          onChangeSpice={(spice) => applyConfigChange({ spice }, true)}
           onToggleTrackEnabled={handleToggleTrackEnabled}
         />
 
         <main className="studio-main studio-scroll" aria-label={`${genreName} MIDI arrangement`}>
           <ChordTimeline
             chords={groove.chords}
+            bars={groove.config.bars}
             currentStep={currentStep}
             isPlaying={isPlaying}
             onRerollChords={handleRerollChords}

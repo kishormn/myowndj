@@ -104,7 +104,8 @@ describe('Music theory, Ragas & Genre generators', () => {
       const cfg = createDefaultConfig(genre.id, 777);
       cfg.bars = 8;
       const groove = generateGroove(cfg);
-      expect(groove.chords).toHaveLength(8);
+      const coveredBars = new Set(groove.chords.map((c) => c.bar));
+      expect(coveredBars.size).toBe(8);
       expect(groove.tracks.length).toBe(7);
 
       const totalSteps = cfg.bars * 16;
@@ -125,6 +126,28 @@ describe('Music theory, Ragas & Genre generators', () => {
       expect(groove.tracks.find((t) => t.id === 'drums')?.midiChannel).toBe(9);
       expect(groove.tracks.find((t) => t.id === 'percussion')?.midiChannel).toBe(9);
     }
+  });
+
+  it('produces genuine bar-to-bar variation and fills instead of monotonous 1-bar repeats when spice is active', () => {
+    const cfg = createDefaultConfig('indian', 4040);
+    cfg.bars = 4;
+    cfg.spice = 80;
+    const groove = generateGroove(cfg);
+
+    const barSignature = (notes: typeof groove.tracks[number]['notes'], barIdx: number) =>
+      notes
+        .filter((n) => n.startStep >= barIdx * 16 && n.startStep < (barIdx + 1) * 16)
+        .map((n) => `${n.pitch}@${Math.round((n.startStep - barIdx * 16) * 4)}`)
+        .join(',');
+
+    const drums = groove.tracks.find((t) => t.id === 'drums')!;
+    const perc = groove.tracks.find((t) => t.id === 'percussion')!;
+    const melody = groove.tracks.find((t) => t.id === 'melody')!;
+
+    // Bar 1 vs Bar 4 (turnaround/fill) must differ on drums, tabla percussion, and melody
+    expect(barSignature(drums.notes, 0)).not.toBe(barSignature(drums.notes, 3));
+    expect(barSignature(perc.notes, 0)).not.toBe(barSignature(perc.notes, 3));
+    expect(barSignature(melody.notes, 0)).not.toBe(barSignature(melody.notes, 2));
   });
 
   it('keeps Indian Fusion melody strictly within the selected Raga scale pitch classes', () => {

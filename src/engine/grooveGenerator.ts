@@ -28,6 +28,7 @@ export function createDefaultConfig(genreId: GenreId = 'indian', seed = createRa
     bars: 4,
     swing: tpl.defaultSwing,
     humanize: tpl.defaultHumanize,
+    spice: tpl.defaultSpice,
     masterSeed: seed,
   };
 }
@@ -164,8 +165,13 @@ export function generateGroove(
   const tpl = GENRES[config.genre];
   const chordRng = new SeededRandom(config.masterSeed);
 
+  const existingCoversBars =
+    existingChords &&
+    existingChords.length > 0 &&
+    existingChords[existingChords.length - 1].bar === config.bars - 1;
+
   const chords =
-    !rerollChords && existingChords && existingChords.length === config.bars
+    !rerollChords && existingCoversBars
       ? existingChords
       : generateChordProgression(
           config.rootKey,
@@ -173,7 +179,8 @@ export function generateGroove(
           config.bars,
           tpl.progressions,
           tpl.chordExtensions,
-          chordRng
+          chordRng,
+          config.spice
         );
 
   const baseTracks = existingTracks ?? createInitialTracks(config.genre, config.masterSeed);

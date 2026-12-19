@@ -96,6 +96,8 @@ export interface ProjectConfig {
   swing: number;
   /** 0..100 percent */
   humanize: number;
+  /** 0..100 percent — controls fills, turnarounds, syncopations, passing tones & phrasing arcs */
+  spice: number;
   masterSeed: number;
 }
 

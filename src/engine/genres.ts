@@ -13,6 +13,7 @@ export interface GenreTemplate {
   recommendedScales: ScaleId[];
   defaultSwing: number;
   defaultHumanize: number;
+  defaultSpice: number;
   chordExtensions: 'triad' | 'seventh' | 'ninth' | 'power' | 'drone';
   /** 4-bar scale degree templates (0-based) */
   progressions: number[][];
@@ -82,12 +83,14 @@ export const GENRES: Record<GenreId, GenreTemplate> = {
     recommendedScales: ['minor', 'dorian', 'phrygian', 'harmonicMinor', 'major'],
     defaultSwing: 12,
     defaultHumanize: 18,
+    defaultSpice: 68,
     chordExtensions: 'seventh',
     progressions: [
       [0, 5, 2, 6], // i - VI - III - VII
       [0, 5, 3, 4], // i - VI - iv - v
-      [5, 6, 0, 0], // VI - VII - i - i
+      [5, 6, 0, 2], // VI - VII - i - III
       [0, 2, 5, 6], // i - III - VI - VII
+      [3, 5, 0, 6], // iv - VI - i - VII
     ],
     defaultEnabledTracks: ['drums', 'bass', 'chords', 'arp', 'melody'],
     trackLabels: {
@@ -122,12 +125,14 @@ export const GENRES: Record<GenreId, GenreTemplate> = {
     recommendedScales: ['minor', 'dorian', 'harmonicMinor', 'phrygian', 'minorPentatonic'],
     defaultSwing: 24,
     defaultHumanize: 42,
+    defaultSpice: 70,
     chordExtensions: 'ninth',
     progressions: [
       [0, 5, 3, 4], // i - VI - iv - v
-      [0, 0, 5, 6], // i - i - VI - VII
+      [0, 2, 5, 6], // i - III - VI - VII
       [1, 4, 0, 5], // ii - v - i - VI (lo-fi jazz)
       [0, 3, 5, 4], // i - iv - VI - v
+      [5, 4, 0, 3], // VI - v - i - iv
     ],
     defaultEnabledTracks: ['drums', 'bass', 'chords', 'melody'],
     trackLabels: {
@@ -162,12 +167,14 @@ export const GENRES: Record<GenreId, GenreTemplate> = {
     recommendedScales: ['major', 'minor', 'dorian', 'mixolydian', 'majorPentatonic'],
     defaultSwing: 16,
     defaultHumanize: 30,
+    defaultSpice: 65,
     chordExtensions: 'seventh',
     progressions: [
       [0, 4, 5, 3], // I - V - vi - IV
       [5, 3, 0, 4], // vi - IV - I - V
       [1, 4, 0, 5], // ii7 - V7 - Imaj7 - vi7
       [3, 4, 2, 5], // IV - V - iii - vi
+      [0, 2, 3, 4], // I - iii - IV - V
     ],
     defaultEnabledTracks: ['drums', 'bass', 'chords', 'melody', 'pad'],
     trackLabels: {
@@ -202,12 +209,14 @@ export const GENRES: Record<GenreId, GenreTemplate> = {
     recommendedScales: ['minor', 'major', 'dorian', 'lydian', 'mixolydian'],
     defaultSwing: 6,
     defaultHumanize: 38,
+    defaultSpice: 68,
     chordExtensions: 'triad',
     progressions: [
       [0, 5, 2, 6], // i - VI - III - VII
       [0, 3, 5, 4], // i - iv - VI - v
-      [0, 6, 3, 0], // i - VII - iv - i
+      [0, 6, 3, 4], // i - VII - iv - v
       [0, 2, 3, 5], // i - III - iv - VI
+      [5, 6, 3, 4], // VI - VII - iv - v
     ],
     defaultEnabledTracks: ['drums', 'bass', 'chords', 'melody', 'pad'],
     trackLabels: {
@@ -251,12 +260,13 @@ export const GENRES: Record<GenreId, GenreTemplate> = {
     ],
     defaultSwing: 14,
     defaultHumanize: 45,
+    defaultSpice: 74,
     chordExtensions: 'triad',
     progressions: [
-      [0, 0, 4, 5], // Sa pedal -> Pa -> Dha (lush in Yaman & all ragas)
-      [0, 5, 4, 0], // Sa -> Dha -> Pa -> Sa
-      [0, 1, 4, 0], // Sa -> Re -> Pa -> Sa (expressive in Yaman & Bhairav)
-      [0, 2, 4, 0], // Sa -> Ga -> Pa -> Sa
+      [0, 2, 4, 5], // Sa -> Ga -> Pa -> Dha
+      [0, 5, 4, 1], // Sa -> Dha -> Pa -> Re
+      [0, 1, 4, 0], // Sa -> Re -> Pa -> Sa
+      [0, 4, 5, 2], // Sa -> Pa -> Dha -> Ga
     ],
     defaultEnabledTracks: ['drums', 'percussion', 'bass', 'melody', 'pad'],
     trackLabels: {
